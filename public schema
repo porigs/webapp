@@ -1,0 +1,40 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.mural (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  nome text,
+  organizacao bigint NOT NULL,
+  auth smallint NOT NULL DEFAULT '0'::smallint,
+  CONSTRAINT mural_pkey PRIMARY KEY (id),
+  CONSTRAINT mural_organizacao_fkey FOREIGN KEY (organizacao) REFERENCES public.organização(id)
+);
+CREATE TABLE public.panfleto (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  nome text,
+  descricao text,
+  imagem text,
+  mural bigint NOT NULL,
+  denunciado boolean NOT NULL DEFAULT false,
+  criado_por uuid NOT NULL,
+  CONSTRAINT panfleto_pkey PRIMARY KEY (id, mural),
+  CONSTRAINT panfleto_mural_fkey FOREIGN KEY (mural) REFERENCES public.mural(id),
+  CONSTRAINT panfleto_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES public.usuarios(id)
+);
+CREATE TABLE public.organização (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  nome text,
+  aviso text,
+  CONSTRAINT organização_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.usuarios (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  displayName text,
+  lvl integer NOT NULL DEFAULT 1,
+  CONSTRAINT usuarios_pkey PRIMARY KEY (id),
+  CONSTRAINT usuarios_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
