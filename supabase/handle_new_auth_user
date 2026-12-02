@@ -1,0 +1,16 @@
+DECLARE
+  _id uuid := NEW.id;
+  _email text := NEW.email;
+  _created_at timestamptz := now();
+
+BEGIN
+  INSERT INTO public.usuarios
+  VALUES (
+    _id,
+    _created_at,
+    split_part(_email, '@', 1),
+    1
+  );
+
+  RETURN NEW;
+END;
